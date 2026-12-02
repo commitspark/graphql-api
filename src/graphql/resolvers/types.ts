@@ -36,6 +36,18 @@ export type QueryMutationResolver<ResultType> = GraphQLFieldResolver<
   Promise<ResultType>
 >
 
+export type RenameEntryMutationResolver = GraphQLFieldResolver<
+  unknown,
+  RequestContext,
+  {
+    id: string
+    newId: string
+    expectedVersion?: string | null
+    commit?: CommitInput | null
+  },
+  Promise<string>
+>
+
 export type UnionTypeResolver = GraphQLTypeResolver<
   UnionTypeResolverSourceData,
   RequestContext

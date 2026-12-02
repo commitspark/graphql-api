@@ -214,6 +214,25 @@ type Mutation {
     """
     commit: _CommitInput
   ): ID
+  """
+  Changes the ID of an entry of any type and updates all references to it, in a single commit. Returns the new ID.
+  """
+  _renameEntry(
+    id: ID!
+    """
+    New ID of the entry. It must not be in use and follows the rules for IDs of new entries.
+    """
+    newId: ID!
+    """
+    Version of the entry (field \`_version\`) that the change is based on. If given and the entry has a different
+    version, the mutation fails with error code CONFLICT.
+    """
+    expectedVersion: String
+    """
+    Details of the commit. If no message is given, the message is 'Rename <type> "<id>" to "<newId>"'.
+    """
+    commit: _CommitInput
+  ): ID!
 }
 
 """

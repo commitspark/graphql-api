@@ -23,8 +23,10 @@ import { isEntryData } from '../util.ts'
 
 interface EntryReference {
   id: string
-  fieldName: string
-  fieldType: GraphQLObjectType | GraphQLUnionType
+  /**
+   * The object in the entry data that holds the reference, i.e. `{ id: ... }`.
+   */
+  holder: { id: string }
 }
 
 type ReferencedByIndex = Map<string, string[]>
@@ -86,6 +88,25 @@ function buildReferencedByIndex(
 
   // referencing IDs are ordered by ID, as entries of a commit are
   return referencedByIndex
+}
+
+/**
+ * Returns a copy of the data of an entry of the given type in which all references to `oldId` point to `newId`.
+ * Other data, including keys that are not fields of the type, is retained unchanged.
+ */
+export function replaceEntryReferences(
+  entryType: GraphQLObjectType,
+  data: EntryData,
+  oldId: string,
+  newId: string,
+): EntryData {
+  const copiedData = structuredClone(data)
+  for (const reference of getEntryReferences(entryType, copiedData)) {
+    if (reference.id === oldId) {
+      reference.holder.id = newId
+    }
+  }
+  return copiedData
 }
 
 function getEntryReferences(
@@ -211,5 +232,5 @@ function createEntryReference(
       },
     )
   }
-  return { id: data.id, fieldName, fieldType }
+  return { id: data.id, holder: data as { id: string } }
 }

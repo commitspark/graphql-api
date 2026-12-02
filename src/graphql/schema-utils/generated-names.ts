@@ -12,6 +12,7 @@ export const SEARCH_HIT_TYPE_NAME = '_SearchHit'
 
 export const TYPE_NAME_QUERY_NAME = '_typeName'
 export const SEARCH_QUERY_NAME = '_search'
+export const RENAME_ENTRY_MUTATION_NAME = '_renameEntry'
 
 export const REFERENCED_BY_FIELD_NAME = '_referencedBy'
 export const VERSION_FIELD_NAME = '_version'

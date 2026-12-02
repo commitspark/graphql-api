@@ -280,6 +280,8 @@ Entry IDs are subject to the following rules:
   * IDs not in composed Unicode form (NFC)
   * Folder names that end with `.` or a space
 
+Entries can be moved to a new ID with mutation [`_renameEntry`](#renaming-entries).
+
 Commitspark does not limit the length of entry IDs and does not check whether IDs can be checked out on every operating
 system, e.g. IDs that only differ in case, which collide on case-insensitive filesystems, or reserved file names such
 as `CON` on Windows.
@@ -508,6 +510,14 @@ it.
 An update that would not change the stored entry file makes no commit, is not validated, and returns the stored entry
 with unchanged `_version`. Giving `null` for a field not present in the stored file changes the file.
 
+#### Renaming entries
+
+`_renameEntry(id: ID!, newId: ID!)` moves an entry of any type to a new ID and updates all references to it in the
+same commit, then returns the new ID. The new ID must not be in use and follows the same rules as IDs of new entries.
+
+The renamed entry keeps its `_version` unless it references itself, while referencing entries get a new `_version`. Only problems caused by the rename block the commit, e.g. problems of the renamed entry, but not existing
+problems of referencing entries.
+
 #### Multiple mutations in one request
 
 To guarantee deterministic results, mutations in a request containing multiple mutations are processed sequentially (see
@@ -520,9 +530,9 @@ Commitspark guards against data loss when a branch is written to concurrently, b
 level of entries and of the branch.
 
 Every `@Entry` type has a generated field `_version` that changes whenever the stored entry changes. If the optional
-argument `expectedVersion` of `update<Type>` or `delete<Type>` differs from it, the mutation fails with error `CONFLICT`
-instead of overwriting changes made in the meantime. Callers that update entries based on a previous read are
-recommended to pass the `_version` read with the entry:
+argument `expectedVersion` of `update<Type>`, `delete<Type>` or `_renameEntry` differs from it, the mutation fails with
+error `CONFLICT` instead of overwriting changes made in the meantime. Callers that update entries based on a previous
+read are recommended to pass the `_version` read with the entry:
 
 ```graphql
 mutation {

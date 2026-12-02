@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Add client function `getEntryChanges()` that lists the entries added, modified or deleted between two commits, e.g.
   to update only changed entries in a search index
+- Add mutation `_renameEntry` that moves an entry of any type to a new ID and updates all references to it in a single
+  commit
 
 ### Changed
 

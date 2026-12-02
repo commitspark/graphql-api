@@ -28,7 +28,13 @@ export const mutationRenameEntryResolver: RenameEntryMutationResolver = async (
   info,
 ) => {
   const { id, newId } = args
-  assertValidNewEntryId(newId, { argumentName: 'newId', argumentValue: newId })
+  // an unchanged ID is not validated, as it is not a new ID
+  if (newId !== id) {
+    assertValidNewEntryId(newId, {
+      argumentName: 'newId',
+      argumentValue: newId,
+    })
+  }
 
   await migrate(context, async (snapshot) => {
     // throws NOT_FOUND for an unknown ID
@@ -44,6 +50,22 @@ export const mutationRenameEntryResolver: RenameEntryMutationResolver = async (
     if (snapshot.entries.has(newId)) {
       throw createError(
         `An entry with id "${newId}" already exists.`,
+        ErrorCode.BAD_USER_INPUT,
+        { argumentName: 'newId', argumentValue: newId },
+      )
+    }
+    // existing references to the new ID must not silently point to the renamed entry
+    const danglingReferenceIds = await getReferencingEntryIds(
+      context,
+      info.schema,
+      newId,
+    )
+    if (danglingReferenceIds.length > 0) {
+      const referencingIds = danglingReferenceIds
+        .map((referencingId) => `"${referencingId}"`)
+        .join(', ')
+      throw createError(
+        `ID "${newId}" is referenced by entries [${referencingIds}], although no entry with this ID exists.`,
         ErrorCode.BAD_USER_INPUT,
         { argumentName: 'newId', argumentValue: newId },
       )

@@ -20,6 +20,14 @@ import {
 } from './resolvers/types.ts'
 import * as names from './schema-utils/generated-names.ts'
 
+// printed as indented within the generated root type
+const expectedVersionArgument =
+  '    """\n' +
+  '    Version of the entry (field `_version`) that the change is based on. If given and the entry has a different\n' +
+  '    version, the mutation fails with error code CONFLICT instead of overwriting changes made since.\n' +
+  '    """\n' +
+  '    expectedVersion: String\n'
+
 export function generateQueriesAndMutations(
   entryDirectiveTypes: GraphQLObjectType[],
 ): GeneratedSchema[] {
@@ -64,12 +72,6 @@ export function generateQueriesAndMutations(
       `    Details of the commit. If no message is given, the message is '${operation} ${typeName} "<id>"'.\n` +
       '    """\n' +
       `    commit: ${names.COMMIT_INPUT_TYPE_NAME}\n`
-    const expectedVersionArgument =
-      '    """\n' +
-      '    Version of the entry (field `_version`) that the change is based on. If given and the entry has a different\n' +
-      '    version, the mutation fails with error code CONFLICT instead of overwriting changes made since.\n' +
-      '    """\n' +
-      '    expectedVersion: String\n'
     const createMutationName = names.createMutationName(typeName)
     const createMutationString = `${createMutationName}(\n    id: ID!\n    data: ${inputTypeName}!\n${commitArgument('Create')}  ): ${typeName}`
     const createMutationResolver: QueryMutationResolver<EntryData> = (
@@ -187,11 +189,7 @@ export function generateRenameEntryMutation(): GeneratedRenameEntryMutation {
     '    New ID of the entry. It must not be in use and follows the rules for IDs of new entries.\n' +
     '    """\n' +
     '    newId: ID!\n' +
-    '    """\n' +
-    '    Version of the entry (field `_version`) that the change is based on. If given and the entry has a different\n' +
-    '    version, the mutation fails with error code CONFLICT.\n' +
-    '    """\n' +
-    '    expectedVersion: String\n' +
+    expectedVersionArgument +
     '    """\n' +
     `    Details of the commit. If no message is given, the message is 'Rename <type> "<id>" to "<newId>"'.\n` +
     '    """\n' +

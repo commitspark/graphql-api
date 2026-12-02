@@ -225,7 +225,7 @@ type Mutation {
     newId: ID!
     """
     Version of the entry (field \`_version\`) that the change is based on. If given and the entry has a different
-    version, the mutation fails with error code CONFLICT.
+    version, the mutation fails with error code CONFLICT instead of overwriting changes made since.
     """
     expectedVersion: String
     """

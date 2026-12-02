@@ -220,13 +220,9 @@ function validateEntries(
 
 /**
  * Identifies a violation independent of the repository state it was found in, e.g. to find violations that already
- * existed before a change.
+ * existed before a change. The message is not part of the key, as it can contain values that change without the
+ * problem changing, e.g. the ID of a referenced entry that is renamed.
  */
 function getViolationKey(violation: Violation): string {
-  return JSON.stringify([
-    violation.entryId,
-    violation.code,
-    violation.path,
-    violation.message,
-  ])
+  return JSON.stringify([violation.entryId, violation.code, violation.path])
 }

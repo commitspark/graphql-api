@@ -47,7 +47,12 @@ type Text {
     text: String!
 }
 
-union Content = Article | Author`
+union Content = Article | Author
+
+type Tag @Entry {
+    id: ID!
+    label: String
+}`
 
   // version as exposed by the API, which is the hash reported by the mocked Git adapter
   const getVersion = (entry: Entry): string =>
@@ -229,6 +234,22 @@ union Content = Article | Author`
     expect(gitAdapter.createCommit).not.toHaveBeenCalled()
   })
 
+  it('should make no commit for an unchanged ID that does not follow the rules for new IDs', async () => {
+    mockRepository([
+      {
+        id: 'Jose\u0301',
+        metadata: { type: 'Author' },
+        data: { name: 'José' },
+      },
+    ])
+
+    const result = await rename({ id: 'Jose\u0301', newId: 'Jose\u0301' })
+
+    expect(result.errors).toBeUndefined()
+    expect(result.data).toEqual({ data: 'Jose\u0301' })
+    expect(gitAdapter.createCommit).not.toHaveBeenCalled()
+  })
+
   it('should return NOT_FOUND for an unknown ID', async () => {
     mockRepository([])
 
@@ -302,7 +323,17 @@ union Content = Article | Author`
       expectedVersion: 'outdated',
     })
 
-    expect(result.errors).toMatchObject([{ extensions: { code: 'CONFLICT' } }])
+    expect(result.errors).toMatchObject([
+      {
+        extensions: {
+          code: 'CONFLICT',
+          commitspark: {
+            argumentName: 'expectedVersion',
+            argumentValue: 'outdated',
+          },
+        },
+      },
+    ])
     expect(gitAdapter.createCommit).not.toHaveBeenCalled()
   })
 
@@ -355,9 +386,96 @@ union Content = Article | Author`
     const result = await rename({ id: 'jane', newId: 'jane-doe' })
 
     expect(result.errors).toMatchObject([
-      { extensions: { code: 'BAD_USER_INPUT' } },
+      {
+        extensions: {
+          code: 'BAD_USER_INPUT',
+          commitspark: {
+            violations: [{ entryId: 'jane-doe', path: ['name'] }],
+          },
+        },
+      },
     ])
     expect(gitAdapter.createCommit).not.toHaveBeenCalled()
+  })
+
+  it('should not be blocked by an existing incompatible reference to the renamed entry', async () => {
+    // "author" references an entry that is not an Author, which is an error that exists before the rename
+    const article: Entry = {
+      id: 'article',
+      metadata: { type: 'Article' },
+      data: { title: 'Title', author: { id: 'other' } },
+    }
+    const otherArticle: Entry = {
+      id: 'other',
+      metadata: { type: 'Article' },
+      data: { title: 'Other' },
+    }
+    mockRepository([article, otherArticle])
+
+    const result = await rename({ id: 'other', newId: 'other-article' })
+
+    expect(result.errors).toBeUndefined()
+    expect(commitDrafts[0].entries[2]).toEqual({
+      ...article,
+      data: { title: 'Title', author: { id: 'other-article' } },
+      deletion: false,
+    })
+  })
+
+  it('should return an error when references to the new ID exist', async () => {
+    mockRepository([
+      {
+        id: 'article',
+        metadata: { type: 'Article' },
+        data: { title: 'Title', author: { id: 'ghost' } },
+      },
+      { id: 'jane', metadata: { type: 'Author' }, data: { name: 'Jane' } },
+    ])
+
+    const result = await rename({ id: 'jane', newId: 'ghost' })
+
+    expect(result.errors).toMatchObject([
+      {
+        message:
+          'ID "ghost" is referenced by entries ["article"], although no entry with this ID exists.',
+        extensions: {
+          code: 'BAD_USER_INPUT',
+          commitspark: { argumentName: 'newId', argumentValue: 'ghost' },
+        },
+      },
+    ])
+    expect(gitAdapter.createCommit).not.toHaveBeenCalled()
+  })
+
+  it('should return an error when an entry is of a type that is not in the schema', async () => {
+    mockRepository([
+      {
+        id: 'gone',
+        metadata: { type: 'Gone' },
+        data: { author: { id: 'jane' } },
+      },
+      { id: 'jane', metadata: { type: 'Author' }, data: { name: 'Jane' } },
+    ])
+
+    const result = await rename({ id: 'jane', newId: 'jane-doe' })
+
+    expect(result.errors).toMatchObject([
+      { extensions: { code: 'BAD_REPOSITORY_DATA' } },
+    ])
+    expect(gitAdapter.createCommit).not.toHaveBeenCalled()
+  })
+
+  it('should rename an entry without data', async () => {
+    const tag: Entry = { id: 'tag', metadata: { type: 'Tag' } }
+    mockRepository([tag])
+
+    const result = await rename({ id: 'tag', newId: 'tags/tag' })
+
+    expect(result.errors).toBeUndefined()
+    expect(commitDrafts[0].entries).toEqual([
+      { ...tag, deletion: true },
+      { ...tag, id: 'tags/tag', deletion: false },
+    ])
   })
 
   it('should rename again on the new branch head when the branch has moved', async () => {

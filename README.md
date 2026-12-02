@@ -520,7 +520,7 @@ The renamed entry keeps its `_version` unless it references itself, while refere
 Only problems caused by the rename block the commit, e.g. problems of the renamed entry, but not existing problems of
 referencing entries.
 
-The rename is rejected if references to `newId` exist already, and if any entry is of a type that is not in the schema,
+The rename is rejected if references to `newId` exist already, or if any entry is of a type that is not in the schema,
 as references held by such an entry cannot be updated.
 
 #### Multiple mutations in one request

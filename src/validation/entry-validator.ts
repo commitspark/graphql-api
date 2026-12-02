@@ -278,7 +278,9 @@ class DataWalker {
       this.violations.push(
         createViolation(
           ViolationCode.INCOMPATIBLE_REFERENCE,
-          `Reference points to entry "${id}" of type "${referencedTypeName}", but field permits only type ` +
+          // the referenced ID is given in `value` only, so that the problem stays the same if the referenced entry
+          // gets a new ID, e.g. when comparing problems before and after a migration
+          `Reference points to an entry of type "${referencedTypeName}", but field permits only type ` +
             `${permittedTypeNames.map((name) => `"${name}"`).join(', ')}.`,
           path,
           { entryId: this.entryId, value: reference },

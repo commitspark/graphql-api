@@ -162,7 +162,7 @@ type Product @Entry { name: String }`,
       },
     ])
     expect(result.errors?.[0].message).toBe(
-      'Entry "pen" does not match the schema: category: Reference points to entry "shirt" of type ' +
+      'Entry "pen" does not match the schema: category: Reference points to an entry of type ' +
         '"Product", but field permits only type "Category".',
     )
     // only the nullable field holding the reference is nulled

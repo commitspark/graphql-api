@@ -285,6 +285,29 @@ describe('Migrations', () => {
     expect(gitAdapter.createCommit).toHaveBeenCalledTimes(1)
   })
 
+  it('should block a migration that writes a different invalid value into a field with an existing error', async () => {
+    const danglingBook: Entry = {
+      id: 'dangling',
+      metadata: { type: 'Book' },
+      data: { title: 'Lost', author: { id: 'ghost' } },
+    }
+    const gitAdapter = createGitAdapter([ada, danglingBook])
+    const client = await createClient(gitAdapter)
+
+    await expect(
+      client.migrate(branch, (snapshot) => ({
+        entries: [
+          {
+            ...(snapshot.entries.get('dangling') as Entry),
+            data: { title: 'Lost', author: { id: 'ghost2' } },
+            deletion: false,
+          },
+        ],
+      })),
+    ).rejects.toMatchObject({ extensions: { code: 'BAD_USER_INPUT' } })
+    expect(gitAdapter.createCommit).not.toHaveBeenCalled()
+  })
+
   it('should only commit entries that change and not commit at all without changes', async () => {
     const gitAdapter = createGitAdapter([ada, book])
     const client = await createClient(gitAdapter)

@@ -17,11 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Upgrade to @commitspark/git-adapter 2.0.0-beta.9
-
-### Fixed
-
-- Treat an existing problem of an entry as unchanged in `migrate()` if only its message changes, e.g. because a
-  referenced entry got a new ID, so that it does not block the migration
+- Leave out the ID of the referenced entry from the message of violation `INCOMPATIBLE_REFERENCE`, as it is contained
+  in the violation's `value`, so that the violation stays the same when the referenced entry gets a new ID
 
 ## [2.0.0-beta.10] - 2026-11-26
 

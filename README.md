@@ -792,7 +792,7 @@ Arguments `fromRef` and `toRef` expect a branch name, tag name or commit hash ea
 the history between them, so the result is also correct after reverts and force pushes, as long as the commit of
 `fromRef` still exists.
 
-The result holds the commit hashes the refs resolved to in `from` and `to`, and the changed entries in `entries`,
+The result holds the commit hashes the refs resolved to in `from` and `to`, and the changed entries in `changes`,
 ordered by ID. Each change has the entry `id`, a `kind` (`ADDED`, `MODIFIED` or `DELETED`), the entry `type` at `to` and
 the `previousType` at `from`. `type` is `null` for deleted entries and `previousType` is `null` for added entries.
 
@@ -805,8 +805,8 @@ To find out whether the schema changed, compare the results of [`getSchema()`](#
 Example of a sync to a search index that keeps one index per entry type:
 
 ```typescript
-const { to, entries } = await client.getEntryChanges(lastSyncedHash, 'main')
-for (const { id, type, previousType } of entries) {
+const { to, changes } = await client.getEntryChanges(lastSyncedHash, 'main')
+for (const { id, type, previousType } of changes) {
   if (previousType !== null && previousType !== type) {
     await searchIndex.remove(previousType, id) // entry deleted or its type changed
   }

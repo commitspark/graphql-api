@@ -40,9 +40,9 @@ export interface EntryChangesResult {
    */
   to: string
   /**
-   * Changed entries, ordered by entry ID.
+   * Changes of entries, ordered by entry ID.
    */
-  entries: EntryChange[]
+  changes: EntryChange[]
 }
 
 /**
@@ -57,23 +57,25 @@ export async function getEntryChanges(
     context.gitAdapter.getLatestCommitHash(fromRef),
   )
   const to = context.getCurrentHash()
-  const [fromRecord, toRecord] = await Promise.all([
-    context.repositoryCache.getEntriesRecord(context, from),
-    context.repositoryCache.getEntriesRecord(context, to),
-  ])
+  // read one after the other, so that content shared by both commits is fetched only once
+  const toRecord = await context.repositoryCache.getEntriesRecord(context, to)
+  const fromRecord = await context.repositoryCache.getEntriesRecord(
+    context,
+    from,
+  )
 
-  const entries: EntryChange[] = []
+  const changes: EntryChange[] = []
   for (const [id, fromEntry] of fromRecord.byId) {
     const toEntry = toRecord.byId.get(id)
     if (toEntry === undefined) {
-      entries.push({
+      changes.push({
         id,
         kind: EntryChangeKind.DELETED,
         type: null,
         previousType: fromEntry.metadata.type,
       })
     } else if (fromRecord.hashById.get(id) !== toRecord.hashById.get(id)) {
-      entries.push({
+      changes.push({
         id,
         kind: EntryChangeKind.MODIFIED,
         type: toEntry.metadata.type,
@@ -83,7 +85,7 @@ export async function getEntryChanges(
   }
   for (const [id, toEntry] of toRecord.byId) {
     if (!fromRecord.byId.has(id)) {
-      entries.push({
+      changes.push({
         id,
         kind: EntryChangeKind.ADDED,
         type: toEntry.metadata.type,
@@ -95,6 +97,6 @@ export async function getEntryChanges(
   return {
     from,
     to,
-    entries: entries.sort((a, b) => compareEntryIds(a.id, b.id)),
+    changes: changes.sort((a, b) => compareEntryIds(a.id, b.id)),
   }
 }

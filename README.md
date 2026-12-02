@@ -701,7 +701,7 @@ Tasks are divided as follows:
 
 | Task                                                       | Handled by                                            |
 |------------------------------------------------------------|-------------------------------------------------------|
-| Reading and writing entries, one commit per request        | GraphQL API, via client function `postGraphQL()`      |
+| Reading entries, writing one entry per commit              | GraphQL API, via client function `postGraphQL()`      |
 | Validating or migrating all entries, comparing two commits | Other client functions                                |
 | Reviewing and approving changes                            | Git provider's platform, e.g. pull requests on GitHub |
 | Using the data, e.g. rendering web pages                   | Dedicated tools, not part of Commitspark              |

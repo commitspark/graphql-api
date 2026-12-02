@@ -304,8 +304,54 @@ describe('Migrations', () => {
           },
         ],
       })),
-    ).rejects.toMatchObject({ extensions: { code: 'BAD_USER_INPUT' } })
+    ).rejects.toMatchObject({
+      extensions: {
+        code: 'BAD_USER_INPUT',
+        commitspark: {
+          violations: [
+            {
+              entryId: 'dangling',
+              code: 'DANGLING_REFERENCE',
+              path: ['author'],
+            },
+          ],
+        },
+      },
+    })
     expect(gitAdapter.createCommit).not.toHaveBeenCalled()
+  })
+
+  it('should not block a migration by an existing incompatible reference to an entry that gets a new ID', async () => {
+    // "author" references a Book, which is an error that exists before the migration
+    const otherBook: Entry = {
+      id: 'other',
+      metadata: { type: 'Book' },
+      data: { title: 'Other', author: { id: 'ada' } },
+    }
+    const wrongBook: Entry = {
+      id: 'wrong',
+      metadata: { type: 'Book' },
+      data: { title: 'Wrong', author: { id: 'other' } },
+    }
+    const gitAdapter = createGitAdapter([ada, otherBook, wrongBook])
+    const client = await createClient(gitAdapter)
+
+    await client.migrate(branch, (snapshot) => {
+      const other = snapshot.entries.get('other') as Entry
+      return {
+        entries: [
+          { ...other, deletion: true },
+          { ...other, id: 'moved', deletion: false },
+          {
+            ...(snapshot.entries.get('wrong') as Entry),
+            data: { title: 'Wrong', author: { id: 'moved' } },
+            deletion: false,
+          },
+        ],
+      }
+    })
+
+    expect(gitAdapter.createCommit).toHaveBeenCalledTimes(1)
   })
 
   it('should only commit entries that change and not commit at all without changes', async () => {

@@ -241,7 +241,7 @@ nullable parent. Values that are not queried do not lead to errors. Excess entry
 fields in the schema is ignored and does not prevent reading an entry.
 
 A `null` value in a response can therefore mean that no value is stored or that the stored value cannot be read. API
-callers should check the `errors` of a response to tell these apart, e.g. to avoid publishing incomplete content.
+callers should check the `errors` of a response to tell these apart.
 
 Known upstream issue with version 16 of `graphql` (graphql-js): reading data that does not match the schema can cause an
 unhandled promise rejection, which terminates Node.js by default. This happens for a list whose elements have a non-null
@@ -699,14 +699,12 @@ from type `String` to `Int`, without updating the entry data to match, produces 
 
 Tasks are divided as follows:
 
-* The GraphQL API, called with `postGraphQL()`, reads and writes the entries of a single commit.
-* The other client functions work on the schema or on all entries at once, e.g. to validate all entries or to compare
-  two commits.
-* Changes are reviewed and approved on the platform of the Git provider, not through Commitspark, e.g. in pull requests
-  on GitHub or merge requests on GitLab.
-* Content delivery, e.g. rebuilding pages or purging caches, is best handled by dedicated tools. Commitspark provides
-  the information to trigger them only for what changed, e.g. the entries changed by a push (see
-  [`getEntryChanges()`](#getentrychanges)).
+| Task                                                       | Handled by                                            |
+|------------------------------------------------------------|-------------------------------------------------------|
+| Reading and writing entries, one commit per request        | GraphQL API, via client function `postGraphQL()`      |
+| Validating or migrating all entries, comparing two commits | Other client functions                                |
+| Reviewing and approving changes                            | Git provider's platform, e.g. pull requests on GitHub |
+| Using the data, e.g. rendering web pages                   | Dedicated tools, not part of Commitspark              |
 
 ## createClient()
 

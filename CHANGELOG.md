@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add client function `getEntryChanges()` that lists the entries added, modified or deleted between two commits, e.g.
   to update only changed entries in a search index
 
+### Changed
+
+- Upgrade to @commitspark/git-adapter 2.0.0-beta.9
+
 ## [2.0.0-beta.10] - 2026-11-26
 
 ### Added

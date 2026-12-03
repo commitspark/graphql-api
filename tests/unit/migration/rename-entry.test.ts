@@ -1,6 +1,6 @@
 import { buildSchema } from 'graphql'
 import { Entry } from '@commitspark/git-adapter'
-import { createRenameEntryDrafts } from '../../../src/graphql/resolvers/rename-entry-drafts'
+import { createRenameEntryDrafts } from '../../../src/migration/rename-entry'
 
 const schema = buildSchema(`directive @Entry on OBJECT
 

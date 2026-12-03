@@ -1,7 +1,7 @@
 import { Entry, EntryDraft } from '@commitspark/git-adapter'
 import { GraphQLSchema, isObjectType } from 'graphql'
-import { createError, ErrorCode } from '../errors.ts'
-import { replaceEntryReferences } from '../schema-utils/entry-reference-util.ts'
+import { createError, ErrorCode } from '../graphql/errors.ts'
+import { replaceEntryReferences } from '../graphql/schema-utils/entry-reference-util.ts'
 
 interface RenameEntryDraftsInput {
   schema: GraphQLSchema

@@ -561,6 +561,10 @@ Mutations accept an optional argument `commit` to describe the commit they creat
 
 Both are trimmed. How message and body are stored depends on the Git adapter, e.g. as commit headline and body.
 
+The application calling this library is responsible for the content of commit messages. Message and body are stored
+as given, without checks or filtering, including trailers such as `Co-authored-by` lines written into the body. An
+application that passes on input of its own users should therefore decide which content it accepts.
+
 #### Commit author
 
 By default, the identity the Git adapter commits with is the author of all commits, e.g. the owner of the access

@@ -572,8 +572,8 @@ The author is deliberately not a mutation argument, so that only the application
 recorded, e.g. based on its own authentication. Name and email must fit Git's single-line `name <email>` format, i.e.
 not be empty and contain neither `<`, `>` nor line breaks; they are not checked.
 
-Where the Git provider cannot set the author of a commit, the Git adapter adds a `Co-authored-by` trailer to the
-commit message body instead, and the committing identity stays the author. See the documentation of the Git adapter.
+Where the Git adapter cannot or does not set the author of a commit, it adds a `Co-authored-by` trailer to the commit
+message body instead, and the committing identity stays the author. See the documentation of the Git adapter.
 
 ### Search
 

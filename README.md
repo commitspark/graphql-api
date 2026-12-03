@@ -280,8 +280,6 @@ Entry IDs are subject to the following rules:
   * IDs not in composed Unicode form (NFC)
   * Folder names that end with `.` or a space
 
-Entries can be moved to a new ID with mutation [`_renameEntry`](#renaming-entries).
-
 Commitspark does not limit the length of entry IDs and does not check whether IDs can be checked out on every operating
 system, e.g. IDs that only differ in case, which collide on case-insensitive filesystems, or reserved file names such
 as `CON` on Windows.

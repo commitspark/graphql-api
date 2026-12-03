@@ -1,4 +1,4 @@
-import { getCommitMessage } from '../../../src/graphql/resolvers/commit-message'
+import { getCommitMessage } from '../../../src/persistence/commit-message'
 
 describe('Commit message', () => {
   it.each([

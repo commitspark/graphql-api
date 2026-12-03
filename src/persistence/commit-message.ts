@@ -1,6 +1,6 @@
 import { CommitDraft } from '@commitspark/git-adapter'
-import { createError, ErrorCode } from '../errors.ts'
-import { CommitInput } from './types.ts'
+import { createError, ErrorCode } from '../graphql/errors.ts'
+import { CommitInput } from '../graphql/resolvers/types.ts'
 
 type MutationOperation = 'Create' | 'Update' | 'Delete'
 

@@ -1,4 +1,4 @@
-import { assertValidNewEntryId } from '../../../src/graphql/resolvers/new-entry-id'
+import { assertValidNewEntryId } from '../../../src/validation/new-entry-id'
 
 describe('New entry ID validation', () => {
   it.each([

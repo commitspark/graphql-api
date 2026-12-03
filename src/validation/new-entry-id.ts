@@ -1,5 +1,5 @@
 import { validateEntryId } from '@commitspark/git-adapter'
-import { createError, ErrorCode, ErrorMetadata } from '../errors.ts'
+import { createError, ErrorCode, ErrorMetadata } from '../graphql/errors.ts'
 
 /**
  * Throws an error with code `BAD_USER_INPUT` if the given ID is not valid for a new entry. In addition to the rules of

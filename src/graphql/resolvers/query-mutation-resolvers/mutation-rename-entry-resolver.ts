@@ -4,8 +4,8 @@ import {
   findById,
 } from '../../../persistence/persistence.ts'
 import { getReferencingEntryIds } from '../../schema-utils/entry-reference-util.ts'
-import { getCommitMessageOrDefault } from '../commit-message.ts'
-import { assertValidNewEntryId } from '../new-entry-id.ts'
+import { getCommitMessageOrDefault } from '../../../persistence/commit-message.ts'
+import { assertValidNewEntryId } from '../../../validation/new-entry-id.ts'
 import { createRenameEntryDrafts } from '../../../migration/rename-entry.ts'
 import { RenameEntryMutationResolver } from '../types.ts'
 

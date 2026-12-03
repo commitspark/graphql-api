@@ -1,17 +1,12 @@
-import { EntryDraft } from '@commitspark/git-adapter'
-import { isObjectType } from 'graphql'
 import { migrate } from '../../../migration/migrate.ts'
 import {
   assertExpectedVersion,
   findById,
 } from '../../../persistence/persistence.ts'
-import { createError, ErrorCode } from '../../errors.ts'
-import {
-  getReferencingEntryIds,
-  replaceEntryReferences,
-} from '../../schema-utils/entry-reference-util.ts'
+import { getReferencingEntryIds } from '../../schema-utils/entry-reference-util.ts'
 import { getCommitMessageOrDefault } from '../commit-message.ts'
 import { assertValidNewEntryId } from '../new-entry-id.ts'
+import { createRenameEntryDrafts } from '../rename-entry-drafts.ts'
 import { RenameEntryMutationResolver } from '../types.ts'
 
 /**
@@ -47,79 +42,20 @@ export const mutationRenameEntryResolver: RenameEntryMutationResolver = async (
     if (newId === id) {
       return { entries: [], commit }
     }
-    if (snapshot.entries.has(newId)) {
-      throw createError(
-        `An entry with id "${newId}" already exists.`,
-        ErrorCode.BAD_USER_INPUT,
-        { argumentName: 'newId', argumentValue: newId },
-      )
-    }
-    // existing references to the new ID must not silently point to the renamed entry
-    const danglingReferenceIds = await getReferencingEntryIds(
-      context,
-      info.schema,
-      newId,
-    )
-    if (danglingReferenceIds.length > 0) {
-      const referencingIds = danglingReferenceIds
-        .map((referencingId) => `"${referencingId}"`)
-        .join(', ')
-      throw createError(
-        `ID "${newId}" is referenced by entries [${referencingIds}], although no entry with this ID exists.`,
-        ErrorCode.BAD_USER_INPUT,
-        { argumentName: 'newId', argumentValue: newId },
-      )
-    }
-
-    // the snapshot holds copies of the stored entries, which can be changed
-    const snapshotEntry = (entryId: string) => {
-      const entry = snapshot.entries.get(entryId)
-      if (entry === undefined) {
-        // not expected, as all IDs are determined from the commit of the snapshot
-        throw createError(
-          `Entry "${entryId}" is missing in the snapshot.`,
-          ErrorCode.INTERNAL_ERROR,
-          { fieldValue: entryId },
-        )
-      }
-      return entry
-    }
-    const replaceReferences = (referencingId: string): EntryDraft => {
-      const entry = snapshotEntry(referencingId)
-      const entryType = info.schema.getType(entry.metadata.type)
-      if (!isObjectType(entryType)) {
-        // not expected, as the reference index only contains entries of known types
-        throw createError(
-          `Entry "${referencingId}" is not of an object type.`,
-          ErrorCode.INTERNAL_ERROR,
-          { fieldValue: referencingId },
-        )
-      }
-      return {
-        ...entry,
-        data: replaceEntryReferences(entryType, entry.data ?? null, id, newId),
-        deletion: false,
-      }
-    }
-
-    const referencingIds = await getReferencingEntryIds(
-      context,
-      info.schema,
-      id,
-    )
-    // references of the entry to itself move with the entry
-    const renamedEntry: EntryDraft = referencingIds.includes(id)
-      ? { ...replaceReferences(id), id: newId }
-      : { ...snapshotEntry(id), id: newId, deletion: false }
 
     return {
-      entries: [
-        { ...snapshotEntry(id), deletion: true },
-        renamedEntry,
-        ...referencingIds
-          .filter((referencingId) => referencingId !== id)
-          .map(replaceReferences),
-      ],
+      entries: createRenameEntryDrafts({
+        schema: info.schema,
+        entries: snapshot.entries,
+        id,
+        newId,
+        referencingIds: await getReferencingEntryIds(context, info.schema, id),
+        newIdReferencingIds: await getReferencingEntryIds(
+          context,
+          info.schema,
+          newId,
+        ),
+      }),
       commit,
     }
   })

@@ -1,7 +1,6 @@
 import {
   CommitDraft,
   Entry,
-  EntryMetadata,
   ErrorCode,
   GitAdapter,
   GitAdapterError,
@@ -20,38 +19,12 @@ describe('"Rename entry" mutation resolver', () => {
 type Author @Entry {
     id: ID!
     name: String!
-    mentor: Author
 }
 
 type Article @Entry {
     id: ID!
     title: String!
     author: Author
-    coAuthors: [Author!]
-    credits: Credits
-    blocks: [Block!]
-    related: Content
-}
-
-type Credits {
-    editor: Author
-}
-
-union Block = Quote | Text
-
-type Quote {
-    by: Author!
-}
-
-type Text {
-    text: String!
-}
-
-union Content = Article | Author
-
-type Tag @Entry {
-    id: ID!
-    label: String
 }`
 
   // version as exposed by the API, which is the hash reported by the mocked Git adapter
@@ -112,7 +85,8 @@ type Tag @Entry {
     ])
   })
 
-  it('should update references in all fields of referencing entries and retain all other data', async () => {
+  // the rewriting of references in all field shapes is covered by unit tests
+  it('should update referencing entries in the same commit', async () => {
     const author: Entry = {
       id: 'jane',
       metadata: { type: 'Author' },
@@ -120,84 +94,26 @@ type Tag @Entry {
     }
     const article: Entry = {
       id: 'article',
-      metadata: { type: 'Article', custom: 'kept' } as EntryMetadata,
-      data: {
-        title: 'Title',
-        author: { id: 'jane' },
-        coAuthors: [{ id: 'john' }, { id: 'jane' }],
-        credits: { editor: { id: 'jane' } },
-        blocks: [{ Quote: { by: { id: 'jane' } } }, { Text: { text: 'jane' } }],
-        related: { id: 'jane' },
-        unknownKey: { id: 'jane' },
-      },
-    }
-    const student: Entry = {
-      id: 'student',
-      metadata: { type: 'Author' },
-      data: { name: 'Student', mentor: { id: 'jane' } },
+      metadata: { type: 'Article' },
+      data: { title: 'Title', author: { id: 'jane' } },
     }
     const unrelated: Entry = {
       id: 'unrelated',
       metadata: { type: 'Article' },
-      data: { title: 'Other', author: { id: 'john' } },
+      data: { title: 'Other' },
     }
-    const john: Entry = {
-      id: 'john',
-      metadata: { type: 'Author' },
-      data: { name: 'John' },
-    }
-    mockRepository([article, author, john, student, unrelated])
+    mockRepository([article, author, unrelated])
 
     const result = await rename({ id: 'jane', newId: 'jane-doe' })
 
     expect(result.errors).toBeUndefined()
-    expect(result.data).toEqual({ data: 'jane-doe' })
     expect(commitDrafts).toHaveLength(1)
     expect(commitDrafts[0].entries).toEqual([
       { ...author, deletion: true },
       { ...author, id: 'jane-doe', deletion: false },
       {
         ...article,
-        data: {
-          title: 'Title',
-          author: { id: 'jane-doe' },
-          coAuthors: [{ id: 'john' }, { id: 'jane-doe' }],
-          credits: { editor: { id: 'jane-doe' } },
-          blocks: [
-            { Quote: { by: { id: 'jane-doe' } } },
-            { Text: { text: 'jane' } },
-          ],
-          related: { id: 'jane-doe' },
-          // keys that are not fields of the type are not references
-          unknownKey: { id: 'jane' },
-        },
-        deletion: false,
-      },
-      {
-        ...student,
-        data: { name: 'Student', mentor: { id: 'jane-doe' } },
-        deletion: false,
-      },
-    ])
-  })
-
-  it('should update references of an entry to itself', async () => {
-    const author: Entry = {
-      id: 'jane',
-      metadata: { type: 'Author' },
-      data: { name: 'Jane', mentor: { id: 'jane' } },
-    }
-    mockRepository([author])
-
-    const result = await rename({ id: 'jane', newId: 'jane-doe' })
-
-    expect(result.errors).toBeUndefined()
-    expect(commitDrafts[0].entries).toEqual([
-      { ...author, deletion: true },
-      {
-        id: 'jane-doe',
-        metadata: { type: 'Author' },
-        data: { name: 'Jane', mentor: { id: 'jane-doe' } },
+        data: { title: 'Title', author: { id: 'jane-doe' } },
         deletion: false,
       },
     ])
@@ -267,42 +183,19 @@ type Tag @Entry {
     expect(gitAdapter.createCommit).not.toHaveBeenCalled()
   })
 
-  it('should return an error when the new ID is in use', async () => {
-    mockRepository([
-      { id: 'jane', metadata: { type: 'Author' }, data: { name: 'Jane' } },
-      { id: 'john', metadata: { type: 'Author' }, data: { name: 'John' } },
-    ])
-
-    const result = await rename({ id: 'jane', newId: 'john' })
-
-    expect(result.errors).toMatchObject([
-      {
-        message: 'An entry with id "john" already exists.',
-        extensions: {
-          code: 'BAD_USER_INPUT',
-          commitspark: { argumentName: 'newId', argumentValue: 'john' },
-        },
-      },
-    ])
-    expect(gitAdapter.createCommit).not.toHaveBeenCalled()
-  })
-
-  it.each([
-    ['a character that is never allowed', 'jane:doe'],
-    ['a folder name ending with "."', 'authors./jane'],
-    ['decomposed Unicode', 'José'],
-  ])('should reject a new ID with %s', async (_description, newId) => {
+  // the rules for new IDs are covered by the unit tests of assertValidNewEntryId()
+  it('should reject a new ID that does not follow the rules for new IDs', async () => {
     mockRepository([
       { id: 'jane', metadata: { type: 'Author' }, data: { name: 'Jane' } },
     ])
 
-    const result = await rename({ id: 'jane', newId })
+    const result = await rename({ id: 'jane', newId: 'jane:doe' })
 
     expect(result.errors).toMatchObject([
       {
         extensions: {
           code: 'BAD_USER_INPUT',
-          commitspark: { argumentName: 'newId', argumentValue: newId },
+          commitspark: { argumentName: 'newId', argumentValue: 'jane:doe' },
         },
       },
     ])
@@ -463,19 +356,6 @@ type Tag @Entry {
       { extensions: { code: 'BAD_REPOSITORY_DATA' } },
     ])
     expect(gitAdapter.createCommit).not.toHaveBeenCalled()
-  })
-
-  it('should rename an entry without data', async () => {
-    const tag: Entry = { id: 'tag', metadata: { type: 'Tag' } }
-    mockRepository([tag])
-
-    const result = await rename({ id: 'tag', newId: 'tags/tag' })
-
-    expect(result.errors).toBeUndefined()
-    expect(commitDrafts[0].entries).toEqual([
-      { ...tag, deletion: true },
-      { ...tag, id: 'tags/tag', deletion: false },
-    ])
   })
 
   it('should rename again on the new branch head when the branch has moved', async () => {

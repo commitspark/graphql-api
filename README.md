@@ -570,7 +570,7 @@ pass option `author` with `name` and `email` to [`postGraphQL()`](#postgraphql),
 
 The author is deliberately not a mutation argument, so that only the application calling this library decides who is
 recorded, e.g. based on its own authentication. Name and email must not be empty and must not contain `<`, `>` or
-control characters such as line breaks; otherwise, the call throws the Git adapter error code `BAD_REQUEST`.
+control characters such as line breaks; otherwise, the call throws an error with code `BAD_REQUEST`.
 
 Where the Git provider cannot set the author of a commit, the Git adapter adds a `Co-authored-by` trailer to the
 commit message body instead, and the committing identity stays the author. See the documentation of the Git adapter.
@@ -650,7 +650,8 @@ The type of error is indicated in error field `extensions.code`, with additional
 appropriate action.
 
 Errors that prevent processing a call at all are thrown instead, with the same error fields: an invalid schema
-(`BAD_SCHEMA`) and errors of the Git adapter while resolving `ref` or loading the schema. This also applies to
+(`BAD_SCHEMA`), an invalid option `author` (`BAD_REQUEST`, also for requests without mutations) and errors of the Git
+adapter while resolving `ref` or loading the schema. This also applies to
 `getSchema()`, `validate()`, `migrate()` and `removeUnknownFields()`, which throw all their errors.
 
 Example GraphQL response with error:

@@ -6,7 +6,7 @@ import {
   GitAdapterError,
 } from '@commitspark/git-adapter'
 import { mock, MockProxy } from 'jest-mock-extended'
-import { createClient } from '../../../src'
+import { createClient, RequestOptions } from '../../../src'
 import { mockEntries } from '../../git-adapter-mock'
 
 // the rules for valid authors are covered by the unit tests of validateCommitAuthor() in @commitspark/git-adapter
@@ -122,6 +122,25 @@ type Note @Entry {
     expect(commitDrafts).toHaveLength(1)
     expect(commitDrafts[0].author).toEqual(author)
   })
+
+  it.each([
+    ['options', null],
+    ['an author', { author: null }],
+  ])(
+    'should pass no author to the Git adapter if %s is given as null',
+    async (_description, options) => {
+      const client = await createClient(gitAdapter)
+
+      const result = await client.postGraphQL(
+        branch,
+        { query: createNote },
+        options as unknown as RequestOptions,
+      )
+
+      expect(result.errors).toBeUndefined()
+      expect(commitDrafts[0]).not.toHaveProperty('author')
+    },
+  )
 
   it('should throw BAD_REQUEST before reading the repository for an invalid author', async () => {
     const client = await createClient(gitAdapter)

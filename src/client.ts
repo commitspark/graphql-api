@@ -37,9 +37,10 @@ const createContext = async (
   searchAdapter: SearchAdapter | undefined,
   repositoryCache: RepositoryCacheHandler,
   ref: string,
-  options: RequestOptions = {},
+  options?: RequestOptions | null,
 ): Promise<RequestContext> => {
-  const author = options.author
+  // JavaScript callers may pass `null` for options or author to set no author
+  const author = options?.author ?? undefined
   if (author !== undefined) {
     // fail before any read, so that an invalid author is reported independently of whether a commit is made
     try {

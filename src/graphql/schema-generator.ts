@@ -2,6 +2,7 @@ import {
   generateCommitInputType,
   generateQueriesAndMutations,
   generateEntryFields,
+  generateRenameEntryMutation,
   generateSearchQuery,
   generateTypeNameQuery,
 } from './queries-mutations-generator.ts'
@@ -30,6 +31,7 @@ import {
   QueryMutationResolver,
   QueryMutationResult,
   ReferencedByResolver,
+  RenameEntryMutationResolver,
   SearchQueryResolver,
   UnionTypeResolver,
   VersionResolver,
@@ -75,6 +77,7 @@ export function generateSchemaFromString(
   const generatedTypeNameQuery = generateTypeNameQuery()
   const generatedSearchQuery =
     context.searchAdapter !== undefined ? generateSearchQuery() : undefined
+  const generatedRenameEntryMutation = generateRenameEntryMutation()
   const generatedEntryFields = generateEntryFields(
     schemaAnalyzerResult.entryDirectiveTypes,
   )
@@ -95,6 +98,7 @@ export function generateSchemaFromString(
     generatedQueriesMutations,
     generatedTypeNameQuery,
     generatedSearchQuery,
+    generatedRenameEntryMutation,
   )
 
   const generatedSchemaString = `schema {
@@ -122,7 +126,7 @@ ${generatedSchemaRootTypeStrings}`
   > = {}
   const generatedMutationResolvers: Record<
     string,
-    QueryMutationResolver<QueryMutationResult>
+    QueryMutationResolver<QueryMutationResult> | RenameEntryMutationResolver
   > = {}
 
   for (const element of generatedQueriesMutations) {
@@ -136,6 +140,8 @@ ${generatedSchemaRootTypeStrings}`
     generatedMutationResolvers[element.deleteMutation.name] =
       element.deleteMutation.resolver
   }
+  generatedMutationResolvers[generatedRenameEntryMutation.name] =
+    generatedRenameEntryMutation.resolver
   generatedQueryResolvers[generatedTypeNameQuery.name] =
     generatedTypeNameQuery.resolver
   if (generatedSearchQuery !== undefined) {
@@ -148,6 +154,7 @@ ${generatedSchemaRootTypeStrings}`
     | Record<
         string,
         | QueryMutationResolver<QueryMutationResult>
+        | RenameEntryMutationResolver
         | SearchQueryResolver
         | GraphQLTypeResolver<unknown, RequestContext>
         | EntryFieldResolver

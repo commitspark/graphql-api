@@ -9,14 +9,24 @@ import { queryTypeByIdResolver } from './resolvers/query-mutation-resolvers/quer
 import { querySearchResolver } from './resolvers/query-mutation-resolvers/query-search-resolver.ts'
 import { referencedByResolver } from './resolvers/field-resolvers/referenced-by-resolver.ts'
 import { versionResolver } from './resolvers/field-resolvers/version-resolver.ts'
+import { mutationRenameEntryResolver } from './resolvers/query-mutation-resolvers/mutation-rename-entry-resolver.ts'
 import {
   QueryMutationResolver,
   QueryMutationResult,
   ReferencedByResolver,
+  RenameEntryMutationResolver,
   SearchQueryResolver,
   VersionResolver,
 } from './resolvers/types.ts'
 import * as names from './schema-utils/generated-names.ts'
+
+// printed as indented within the generated root type
+const expectedVersionArgument =
+  '    """\n' +
+  '    Version of the entry (field `_version`) that the change is based on. If given and the entry has a different\n' +
+  '    version, the mutation fails with error code CONFLICT instead of overwriting changes made since.\n' +
+  '    """\n' +
+  '    expectedVersion: String\n'
 
 export function generateQueriesAndMutations(
   entryDirectiveTypes: GraphQLObjectType[],
@@ -62,12 +72,6 @@ export function generateQueriesAndMutations(
       `    Details of the commit. If no message is given, the message is '${operation} ${typeName} "<id>"'.\n` +
       '    """\n' +
       `    commit: ${names.COMMIT_INPUT_TYPE_NAME}\n`
-    const expectedVersionArgument =
-      '    """\n' +
-      '    Version of the entry (field `_version`) that the change is based on. If given and the entry has a different\n' +
-      '    version, the mutation fails with error code CONFLICT instead of overwriting changes made since.\n' +
-      '    """\n' +
-      '    expectedVersion: String\n'
     const createMutationName = names.createMutationName(typeName)
     const createMutationString = `${createMutationName}(\n    id: ID!\n    data: ${inputTypeName}!\n${commitArgument('Create')}  ): ${typeName}`
     const createMutationResolver: QueryMutationResolver<EntryData> = (
@@ -172,6 +176,29 @@ export function generateTypeNameQuery(): GeneratedQuery {
   }
 }
 
+export function generateRenameEntryMutation(): GeneratedRenameEntryMutation {
+  const name = names.RENAME_ENTRY_MUTATION_NAME
+  // printed with one argument per line, as indented within the generated root type
+  const schemaString =
+    '"""\n' +
+    '  Changes the ID of an entry of any type and updates all references to it, in a single commit. Returns the new ID.\n' +
+    '  """\n' +
+    `  ${name}(\n` +
+    '    id: ID!\n' +
+    '    """\n' +
+    '    New ID of the entry. It must not be in use and follows the rules for IDs of new entries.\n' +
+    '    """\n' +
+    '    newId: ID!\n' +
+    expectedVersionArgument +
+    '    """\n' +
+    `    Details of the commit. If no message is given, the message is 'Rename <type> "<id>" to "<newId>"'.\n` +
+    '    """\n' +
+    `    commit: ${names.COMMIT_INPUT_TYPE_NAME}\n` +
+    '  ): ID!'
+
+  return { name, schemaString, resolver: mutationRenameEntryResolver }
+}
+
 export function generateSearchQuery(): GeneratedSearchQuery {
   const searchQueryName = names.SEARCH_QUERY_NAME
   const searchHitTypeName = names.SEARCH_HIT_TYPE_NAME
@@ -219,6 +246,12 @@ interface GeneratedEntryFields {
   typeName: string
   typeExtensionString: string
   resolvers: Record<string, ReferencedByResolver | VersionResolver>
+}
+
+export interface GeneratedRenameEntryMutation {
+  name: string
+  schemaString: string
+  resolver: RenameEntryMutationResolver
 }
 
 export interface GeneratedSearchQuery {

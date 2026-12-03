@@ -209,7 +209,12 @@ describe('Entry validator', () => {
       {
         severity: 'ERROR',
         code: 'INCOMPATIBLE_REFERENCE',
+        // the referenced ID is only given in `value`, so that the message stays the same if the referenced entry gets
+        // a new ID
+        message:
+          'Reference points to an entry of type "Page", but field permits only type "Person".',
         path: ['author'],
+        value: { id: 'page' },
       },
       {
         severity: 'ERROR',

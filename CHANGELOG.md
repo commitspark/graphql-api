@@ -11,10 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Add client function `getEntryChanges()` that lists the entries added, modified or deleted between two commits, e.g.
   to update only changed entries in a search index
+- Add mutation `_renameEntry` that moves an entry of any type to a new ID and updates all references to it in a single
+  commit
 
 ### Changed
 
 - Upgrade to @commitspark/git-adapter 2.0.0-beta.9
+- Leave out the ID of the referenced entry from the message of violation `INCOMPATIBLE_REFERENCE`, as it is contained
+  in the violation's `value`, so that the violation stays the same when the referenced entry gets a new ID
 
 ## [2.0.0-beta.10] - 2026-11-26
 

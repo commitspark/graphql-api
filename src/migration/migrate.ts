@@ -3,8 +3,8 @@ import { makeExecutableSchema } from '@graphql-tools/schema'
 import { GraphQLSchema } from 'graphql'
 import { RequestContext } from '../client.ts'
 import { createError, ErrorCode } from '../graphql/errors.ts'
-import { getCommitMessageOrDefault } from '../graphql/resolvers/commit-message.ts'
-import { assertValidNewEntryId } from '../graphql/resolvers/new-entry-id.ts'
+import { getCommitMessageOrDefault } from '../persistence/commit-message.ts'
+import { assertValidNewEntryId } from '../validation/new-entry-id.ts'
 import { CommitInput } from '../graphql/resolvers/types.ts'
 import {
   generateSchema,

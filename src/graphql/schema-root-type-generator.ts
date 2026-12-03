@@ -1,5 +1,6 @@
 import {
   GeneratedQuery,
+  GeneratedRenameEntryMutation,
   GeneratedSchema,
   GeneratedSearchQuery,
 } from './queries-mutations-generator.ts'
@@ -12,6 +13,7 @@ export function generateSchemaRootTypeStrings(
   generatedSchemas: GeneratedSchema[],
   typeQuery: GeneratedQuery,
   searchQuery: GeneratedSearchQuery | undefined,
+  renameEntryMutation: GeneratedRenameEntryMutation,
 ): string {
   return (
     `type ${QUERY_TYPE_NAME} {\n` +
@@ -40,6 +42,7 @@ export function generateSchemaRootTypeStrings(
       .map((generated) => '  ' + generated.deleteMutation.schemaString)
       .join('\n') +
     '\n' +
+    `  ${renameEntryMutation.schemaString}\n` +
     '}\n'
   )
 }

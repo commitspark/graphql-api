@@ -220,6 +220,11 @@ function checkGeneratedNameCollisions(schema: GraphQLSchema): string[] {
     names.SEARCH_QUERY_NAME,
     'a query of Commitspark',
   )
+  addGeneratedName(
+    mutationNames,
+    names.RENAME_ENTRY_MUTATION_NAME,
+    'a mutation of Commitspark',
+  )
   for (const type of entryTypes) {
     addGeneratedName(
       queryNames,

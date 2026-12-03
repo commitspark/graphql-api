@@ -561,23 +561,27 @@ Mutations accept an optional argument `commit` to describe the commit they creat
 
 Both are trimmed. How message and body are stored depends on the Git adapter, e.g. as commit headline and body.
 
-The application calling this library is responsible for the content of commit messages. Message and body are stored
-as given, without checks or filtering, including trailers such as `Co-authored-by` lines written into the body. An
-application that passes on input of its own users should therefore decide which content it accepts.
+The application calling this library is responsible for the content of commit messages. Apart from trimming and
+rejecting line breaks in `message`, message and body are stored as given, including trailers such as `Co-authored-by`
+lines written into the body. An application that passes on input of its own users should therefore decide which content
+it accepts.
 
 #### Commit author
 
-By default, the identity the Git adapter commits with is the author of all commits, e.g. the owner of the access
-token. To record who made a change, e.g. a user signed in to an editing application through an identity provider,
-pass option `author` with `name` and `email` to [`postGraphQL()`](#postgraphql), [`migrate()`](#migrate) or
-[`removeUnknownFields()`](#removeunknownfields). The person needs no access to the repository.
+By default, the identity the Git adapter commits with is the author of all commits, e.g. the owner of the access token.
+To record who made a change, e.g. a user signed in to an editing application through an identity provider, pass option
+`author` with `name` and `email` to [`postGraphQL()`](#postgraphql), [`migrate()`](#migrate) or
+[`removeUnknownFields()`](#removeunknownfields). That person does not need access to the repository at the Git provider.
 
 The author is deliberately not a mutation argument, so that only the application calling this library decides who is
-recorded, e.g. based on its own authentication. Name and email must fit Git's single-line `name <email>` format, i.e.
-not be empty and contain neither `<`, `>` nor line breaks; they are not checked.
+recorded, e.g. based on its own authentication.
 
-Where the Git adapter cannot or does not set the author of a commit, it adds a `Co-authored-by` trailer to the commit
-message body instead, and the committing identity stays the author. See the documentation of the Git adapter.
+The calling application must pass a name and an email address that are not empty and contain neither `<`, `>` nor line
+breaks; neither this library nor the Git adapters check them.
+
+Git adapters that cannot or do not set the author append it as a `Co-authored-by` trailer to the commit message body
+instead, and the identity they commit with stays the author. Whether an adapter sets the author is described in its
+documentation.
 
 ### Search
 

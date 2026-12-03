@@ -9,9 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Add option `author` to `postGraphQL()`, `migrate()` and `removeUnknownFields()`, so that commits record the person
-  who made a change, e.g. a user of an editing application without access to the repository; the author is set by the
-  calling application instead of through a mutation argument, so that end users cannot choose who is recorded
+- Add option `author` to `postGraphQL()`, `migrate()` and `removeUnknownFields()`, so that the person who made a change
+  is recorded in commits, e.g. a user of an editing application who has no access to the repository at the Git provider;
+  the calling application sets the author instead of a mutation argument, so that its end users cannot choose who is
+  recorded
 
 ## [2.0.0-beta.11] - 2026-12-03
 

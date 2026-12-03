@@ -32,7 +32,7 @@ const createContext = async (
   ref: string,
   options?: RequestOptions | null,
 ): Promise<RequestContext> => {
-  // JavaScript callers may pass `null` for options or author to set no author
+  // JavaScript callers may pass `null` for options or author, which is treated as not set
   const author = options?.author ?? undefined
   let currentHash = await callGitAdapter(() =>
     gitAdapter.getLatestCommitHash(ref),
@@ -55,9 +55,11 @@ const createContext = async (
 
 export interface RequestOptions {
   /**
-   * Person recorded as author of the commits made by this call, e.g. the user of an editing application, who is
-   * authenticated by that application and needs no access to the repository. Name and email address must fit Git's
-   * single-line `name <email>` format. If not set, the identity the Git adapter commits with is the author.
+   * Person who made the changes committed by this call, e.g. a user who is authenticated by an editing application
+   * and has no access to the repository at the Git provider. Git adapters record this person as the author of the
+   * commits, or append a `Co-authored-by` trailer if they cannot or do not set the author. If not set, the identity the
+   * Git adapter commits with is the author. Name and email address must not be empty and contain neither `<`, `>` nor
+   * line breaks; they are not checked.
    */
   author?: CommitAuthor
 }
@@ -219,7 +221,8 @@ export interface RequestContext {
    */
   dataSourceContexts: WeakMap<object, DataSourceContext>
   /**
-   * Author of all commits made during this request.
+   * Author of all commits made during this request, as passed in `RequestOptions`; not set if the identity the Git
+   * adapter commits with is the author.
    */
   author?: CommitAuthor
 }

@@ -18,9 +18,6 @@ const MAX_COMMIT_ATTEMPTS = 3
  * to the new branch head and the draft is created and validated again, including expected entry versions and
  * references, so that only actual conflicts are reported to the caller.
  *
- * The author of the request, if any, is set on every draft, including drafts created again after the branch moved, so
- * that `createDraft` need not set it.
- *
  * Errors thrown by `createDraft` are not retried, as the draft was validated against the latest known state. If
  * `createDraft` returns `undefined`, there is nothing to commit and no commit is made.
  */

@@ -135,20 +135,24 @@ describe('createRenameEntryDrafts()', () => {
   })
 
   // these cases are not expected, as entries and referencing IDs are determined from the same commit and schema
-  it.each<[string, Entry[], string[]]>([
-    ['the entry is missing', [article], []],
-    ['a referencing entry is missing', [jane], ['missing']],
+  it.each<[string, Entry[], string[], string]>([
+    ['the entry is missing', [article], [], 'jane'],
+    ['a referencing entry is missing', [jane], ['missing'], 'missing'],
     [
       'a referencing entry is of a type that is not in the schema',
       [jane, { id: 'gone', metadata: { type: 'Gone' }, data: {} }],
       ['gone'],
+      'gone',
     ],
   ])(
     'should throw INTERNAL_ERROR if %s',
-    (_description, entries, referencingIds) => {
+    (_description, entries, referencingIds, fieldValue) => {
       expect(() => createDrafts(entries, referencingIds)).toThrow(
         expect.objectContaining({
-          extensions: expect.objectContaining({ code: 'INTERNAL_ERROR' }),
+          extensions: expect.objectContaining({
+            code: 'INTERNAL_ERROR',
+            commitspark: { fieldValue },
+          }),
         }),
       )
     },

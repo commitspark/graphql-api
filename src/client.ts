@@ -39,8 +39,9 @@ const createContext = async (
   ref: string,
   options?: RequestOptions | null,
 ): Promise<RequestContext> => {
-  // JavaScript callers may pass `null` for options or author to set no author
-  const author = options?.author ?? undefined
+  // JavaScript callers may pass `null` as options to set no author, while a `null` author is rejected as invalid, so
+  // that an author that is missing by mistake is not silently replaced by the identity the Git adapter commits with
+  const author = options?.author
   if (author !== undefined) {
     // fail before any read, so that an invalid author is reported independently of whether a commit is made
     try {

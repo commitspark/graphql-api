@@ -651,8 +651,8 @@ appropriate action.
 
 Errors that prevent processing a call at all are thrown instead, with the same error fields: an invalid schema
 (`BAD_SCHEMA`), an invalid option `author` (`BAD_REQUEST`, also for requests without mutations) and errors of the Git
-adapter while resolving `ref` or loading the schema. This also applies to
-`getSchema()`, `validate()`, `migrate()` and `removeUnknownFields()`, which throw all their errors.
+adapter while resolving `ref` or loading the schema. This also applies to `getSchema()`, `validate()`, `migrate()` and
+`removeUnknownFields()`, which throw all their errors.
 
 Example GraphQL response with error:
 

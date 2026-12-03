@@ -123,24 +123,29 @@ type Note @Entry {
     expect(commitDrafts[0].author).toEqual(author)
   })
 
-  it.each([
-    ['options', null],
-    ['an author', { author: null }],
-  ])(
-    'should pass no author to the Git adapter if %s is given as null',
-    async (_description, options) => {
-      const client = await createClient(gitAdapter)
+  it('should pass no author to the Git adapter if options are given as null', async () => {
+    const client = await createClient(gitAdapter)
 
-      const result = await client.postGraphQL(
-        branch,
-        { query: createNote },
-        options as unknown as RequestOptions,
-      )
+    const result = await client.postGraphQL(
+      branch,
+      { query: createNote },
+      null as unknown as RequestOptions,
+    )
 
-      expect(result.errors).toBeUndefined()
-      expect(commitDrafts[0]).not.toHaveProperty('author')
-    },
-  )
+    expect(result.errors).toBeUndefined()
+    expect(commitDrafts[0]).not.toHaveProperty('author')
+  })
+
+  it('should throw BAD_REQUEST for an author given as null', async () => {
+    const client = await createClient(gitAdapter)
+
+    await expect(
+      client.postGraphQL(branch, { query: createNote }, {
+        author: null,
+      } as unknown as RequestOptions),
+    ).rejects.toMatchObject({ extensions: { code: 'BAD_REQUEST' } })
+    expect(gitAdapter.createCommit).not.toHaveBeenCalled()
+  })
 
   it('should throw BAD_REQUEST before reading the repository for an invalid author', async () => {
     const client = await createClient(gitAdapter)

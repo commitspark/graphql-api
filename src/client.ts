@@ -5,21 +5,14 @@ import {
   TypedQueryDocumentNode,
 } from 'graphql'
 import { makeExecutableSchema } from '@graphql-tools/schema'
-import {
-  CommitAuthor,
-  GitAdapter,
-  validateCommitAuthor,
-} from '@commitspark/git-adapter'
+import { CommitAuthor, GitAdapter } from '@commitspark/git-adapter'
 import { SearchAdapter } from '@commitspark/search-adapter'
 import { executeRequest } from './graphql/request-executor.ts'
 import { RepositoryCacheHandler } from './persistence/cache.ts'
 import { validateRepository } from './validation/repository-validator.ts'
 import { ValidationResult } from './validation/violation.ts'
 import { DataSourceContext } from './graphql/resolvers/entry-data-source.ts'
-import {
-  callGitAdapter,
-  toGraphQLError,
-} from './persistence/git-adapter-call.ts'
+import { callGitAdapter } from './persistence/git-adapter-call.ts'
 import {
   migrate as runMigration,
   MigrationFn,
@@ -39,17 +32,8 @@ const createContext = async (
   ref: string,
   options?: RequestOptions | null,
 ): Promise<RequestContext> => {
-  // JavaScript callers may pass `null` as options to set no author, while a `null` author is rejected as invalid, so
-  // that an author that is missing by mistake is not silently replaced by the identity the Git adapter commits with
-  const author = options?.author
-  if (author !== undefined) {
-    // fail before any read, so that an invalid author is reported independently of whether a commit is made
-    try {
-      validateCommitAuthor(author)
-    } catch (err) {
-      throw toGraphQLError(err)
-    }
-  }
+  // JavaScript callers may pass `null` for options or author to set no author
+  const author = options?.author ?? undefined
   let currentHash = await callGitAdapter(() =>
     gitAdapter.getLatestCommitHash(ref),
   )
@@ -72,8 +56,8 @@ const createContext = async (
 export interface RequestOptions {
   /**
    * Person recorded as author of the commits made by this call, e.g. the user of an editing application, who is
-   * authenticated by that application and needs no access to the repository. If not set, the identity the Git adapter
-   * commits with is the author.
+   * authenticated by that application and needs no access to the repository. Name and email address must fit Git's
+   * single-line `name <email>` format. If not set, the identity the Git adapter commits with is the author.
    */
   author?: CommitAuthor
 }

@@ -980,9 +980,9 @@ separate branch allows checking the result, e.g. with [`validate()`](#validate) 
 This function removes all data stored under keys that are not fields in the schema (violation code `UNKNOWN_FIELD`)
 and all metadata except the entry type from the entries of a branch, in a single commit.
 
-Argument `branch` expects a branch name. Optional argument `commit` describes the commit (see
-[Commit messages](#commit-messages)). If no message is given, `Remove unknown fields` is used. Optional argument
-`options` takes the `author` of the commit (see [Commit author](#commit-author)).
+Argument `branch` expects a branch name. Optional argument `options` takes `commit`, which describes the commit (see
+[Commit messages](#commit-messages)), and the `author` of the commit (see [Commit author](#commit-author)). If no
+message is given, `Remove unknown fields` is used.
 
 The function returns the hash of the new commit in `ref`, or the hash of the branch head if nothing was removed.
 

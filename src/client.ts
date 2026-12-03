@@ -30,7 +30,7 @@ const createContext = async (
   searchAdapter: SearchAdapter | undefined,
   repositoryCache: RepositoryCacheHandler,
   ref: string,
-  options?: RequestOptions | null,
+  options?: CallOptions | null,
 ): Promise<RequestContext> => {
   // `null` from JavaScript callers counts as not set
   const author = options?.author ?? undefined
@@ -53,11 +53,15 @@ const createContext = async (
   }
 }
 
-export interface RequestOptions {
+export interface CallOptions {
   /**
    * Person who made the changes committed by this call (see "Commit author" in the README).
    */
   author?: CommitAuthor
+}
+
+export interface RemoveUnknownFieldsOptions extends CallOptions {
+  commit?: CommitInput
 }
 
 export type VariableValues = { [name: string]: unknown }
@@ -86,7 +90,7 @@ export const postGraphQL = async <
   repositoryCache: RepositoryCacheHandler,
   ref: string,
   request: GraphQLRequest<TData, TVariables>,
-  options?: RequestOptions,
+  options?: CallOptions,
 ): Promise<GraphQLResponse<TData | null>> => {
   const context = await createContext(
     gitAdapter,
@@ -174,7 +178,7 @@ export const migrate = async (
   repositoryCache: RepositoryCacheHandler,
   branch: string,
   migration: MigrationFn,
-  options?: RequestOptions,
+  options?: CallOptions,
 ): Promise<MigrationResponse> => {
   const context = await createContext(
     gitAdapter,
@@ -191,8 +195,7 @@ export const removeUnknownFields = async (
   searchAdapter: SearchAdapter | undefined,
   repositoryCache: RepositoryCacheHandler,
   branch: string,
-  commit?: CommitInput,
-  options?: RequestOptions,
+  options?: RemoveUnknownFieldsOptions,
 ): Promise<MigrationResponse> => {
   const context = await createContext(
     gitAdapter,
@@ -201,7 +204,7 @@ export const removeUnknownFields = async (
     branch,
     options,
   )
-  return runRemoveUnknownFields(context, commit)
+  return runRemoveUnknownFields(context, options?.commit ?? undefined)
 }
 
 export interface RequestContext {

@@ -14,6 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the calling application sets the author instead of a mutation argument, so that its end users cannot choose who is
   recorded
 
+### Changed
+
+- Pass the commit description of `removeUnknownFields()` as `commit` in an options object instead of as second argument,
+  e.g. `removeUnknownFields(branch, { commit: { message } })`, so that it can be combined with option `author` without
+  passing `undefined` for an unused argument
+
 ## [2.0.0-beta.11] - 2026-12-03
 
 ### Added

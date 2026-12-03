@@ -6,7 +6,8 @@ import {
   migrate,
   postGraphQL,
   removeUnknownFields,
-  RequestOptions,
+  CallOptions,
+  RemoveUnknownFieldsOptions,
   SchemaResponse,
   validate,
   VariableValues,
@@ -46,7 +47,7 @@ interface Client {
   >(
     ref: string,
     request: GraphQLRequest<TData, TVariables>,
-    options?: RequestOptions,
+    options?: CallOptions,
   ): Promise<GraphQLResponse<TData | null>>
   getSchema(ref: string): Promise<SchemaResponse>
   /**
@@ -69,7 +70,7 @@ interface Client {
   migrate(
     branch: string,
     migration: MigrationFn,
-    options?: RequestOptions,
+    options?: CallOptions,
   ): Promise<MigrationResponse>
   /**
    * Removes all data stored under keys that are not fields in the schema and all metadata except the entry type from
@@ -77,8 +78,7 @@ interface Client {
    */
   removeUnknownFields(
     branch: string,
-    commit?: CommitInput,
-    options?: RequestOptions,
+    options?: RemoveUnknownFieldsOptions,
   ): Promise<MigrationResponse>
 }
 
@@ -110,7 +110,8 @@ export {
   EntryChangesResult,
   CommitInput,
   CommitAuthor,
-  RequestOptions,
+  CallOptions,
+  RemoveUnknownFieldsOptions,
   Entry,
   EntryDraft,
 }

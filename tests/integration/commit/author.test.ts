@@ -6,7 +6,7 @@ import {
   GitAdapterError,
 } from '@commitspark/git-adapter'
 import { mock, MockProxy } from 'jest-mock-extended'
-import { createClient, RequestOptions } from '../../../src'
+import { createClient, CallOptions } from '../../../src'
 import { mockEntries } from '../../git-adapter-mock'
 
 describe('Commit author', () => {
@@ -116,7 +116,7 @@ type Note @Entry {
   it('should pass the author of removing unknown fields to the Git adapter', async () => {
     const client = await createClient(gitAdapter)
 
-    await client.removeUnknownFields(branch, undefined, { author })
+    await client.removeUnknownFields(branch, { author })
 
     expect(commitDrafts).toHaveLength(1)
     expect(commitDrafts[0].author).toEqual(author)
@@ -133,7 +133,7 @@ type Note @Entry {
       const result = await client.postGraphQL(
         branch,
         { query: createNote },
-        options as unknown as RequestOptions,
+        options as unknown as CallOptions,
       )
 
       expect(result.errors).toBeUndefined()

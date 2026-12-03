@@ -55,11 +55,11 @@ const createContext = async (
 
 export interface RequestOptions {
   /**
-   * Person who made the changes committed by this call, e.g. a user who is authenticated by an editing application
-   * and has no access to the repository at the Git provider. Git adapters record this person as the author of the
-   * commits, or append a `Co-authored-by` trailer if they cannot or do not set the author. If not set, the identity the
-   * Git adapter commits with is the author. Name and email address must not be empty and contain neither `<`, `>` nor
-   * line breaks; they are not checked.
+   * Person who made the changes committed by this call, e.g. a user who is authenticated by an editing application and
+   * has no access to the repository at the Git provider. Git adapters record this person as the author of the commits,
+   * or append a trailer for this person if they cannot or do not set the author. If not set, the identity the Git
+   * adapter commits with is the author. Name and email address must not be empty and contain neither `<`, `>` nor line
+   * breaks; they are not checked.
    */
   author?: CommitAuthor
 }

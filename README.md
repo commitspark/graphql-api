@@ -579,9 +579,9 @@ recorded, e.g. based on its own authentication.
 The calling application must pass a name and an email address that are not empty and contain neither `<`, `>` nor line
 breaks; neither this library nor the Git adapters check them.
 
-Git adapters that cannot or do not set the author append it as a `Co-authored-by` trailer to the commit message body
-instead, and the identity they commit with stays the author. Whether an adapter sets the author is described in its
-documentation.
+Git adapters that cannot or do not set the author append a trailer with the name and email address of `author` to the
+commit message body instead, and the identity they commit with stays the author. How an adapter records the author is
+described in its documentation.
 
 ### Search
 

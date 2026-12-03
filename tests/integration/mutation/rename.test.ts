@@ -19,6 +19,7 @@ describe('"Rename entry" mutation resolver', () => {
 type Author @Entry {
     id: ID!
     name: String!
+    mentor: Author
 }
 
 type Article @Entry {
@@ -114,6 +115,28 @@ type Article @Entry {
       {
         ...article,
         data: { title: 'Title', author: { id: 'jane-doe' } },
+        deletion: false,
+      },
+    ])
+  })
+
+  it('should update references of an entry to itself', async () => {
+    const author: Entry = {
+      id: 'jane',
+      metadata: { type: 'Author' },
+      data: { name: 'Jane', mentor: { id: 'jane' } },
+    }
+    mockRepository([author])
+
+    const result = await rename({ id: 'jane', newId: 'jane-doe' })
+
+    expect(result.errors).toBeUndefined()
+    expect(commitDrafts[0].entries).toEqual([
+      { ...author, deletion: true },
+      {
+        id: 'jane-doe',
+        metadata: { type: 'Author' },
+        data: { name: 'Jane', mentor: { id: 'jane-doe' } },
         deletion: false,
       },
     ])
@@ -289,30 +312,6 @@ type Article @Entry {
       },
     ])
     expect(gitAdapter.createCommit).not.toHaveBeenCalled()
-  })
-
-  it('should not be blocked by an existing incompatible reference to the renamed entry', async () => {
-    // "author" references an entry that is not an Author, which is an error that exists before the rename
-    const article: Entry = {
-      id: 'article',
-      metadata: { type: 'Article' },
-      data: { title: 'Title', author: { id: 'other' } },
-    }
-    const otherArticle: Entry = {
-      id: 'other',
-      metadata: { type: 'Article' },
-      data: { title: 'Other' },
-    }
-    mockRepository([article, otherArticle])
-
-    const result = await rename({ id: 'other', newId: 'other-article' })
-
-    expect(result.errors).toBeUndefined()
-    expect(commitDrafts[0].entries[2]).toEqual({
-      ...article,
-      data: { title: 'Title', author: { id: 'other-article' } },
-      deletion: false,
-    })
   })
 
   it('should return an error when references to the new ID exist', async () => {

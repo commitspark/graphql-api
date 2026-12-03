@@ -131,7 +131,7 @@ describe('replaceEntryReferences()', () => {
     ['null', null],
     ['an empty object', {}],
     ['null values', { author: null, coAuthors: null }],
-  ])('should return a copy of data with %s', (_description, data) => {
+  ])('should return data with %s unchanged', (_description, data) => {
     expect(replace(data)).toEqual(data)
   })
 

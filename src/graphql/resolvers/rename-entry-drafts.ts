@@ -3,7 +3,7 @@ import { GraphQLSchema, isObjectType } from 'graphql'
 import { createError, ErrorCode } from '../errors.ts'
 import { replaceEntryReferences } from '../schema-utils/entry-reference-util.ts'
 
-interface RenameEntryState {
+interface RenameEntryDraftsInput {
   schema: GraphQLSchema
   /**
    * All entries of the commit to rename in, keyed by ID. They are not changed.
@@ -27,8 +27,11 @@ interface RenameEntryState {
  * entry, or if entries reference `newId` although no entry with this ID exists, as these references would otherwise
  * silently point to the renamed entry.
  */
-export function createRenameEntryDrafts(state: RenameEntryState): EntryDraft[] {
-  const { schema, entries, id, newId, referencingIds } = state
+export function createRenameEntryDrafts(
+  input: RenameEntryDraftsInput,
+): EntryDraft[] {
+  const { schema, entries, id, newId, referencingIds, newIdReferencingIds } =
+    input
   const details = { argumentName: 'newId', argumentValue: newId }
   if (entries.has(newId)) {
     throw createError(
@@ -37,8 +40,8 @@ export function createRenameEntryDrafts(state: RenameEntryState): EntryDraft[] {
       details,
     )
   }
-  if (state.newIdReferencingIds.length > 0) {
-    const ids = state.newIdReferencingIds.map((refId) => `"${refId}"`)
+  if (newIdReferencingIds.length > 0) {
+    const ids = newIdReferencingIds.map((refId) => `"${refId}"`)
     throw createError(
       `ID "${newId}" is referenced by entries [${ids.join(', ')}], although no entry with this ID exists.`,
       ErrorCode.BAD_USER_INPUT,

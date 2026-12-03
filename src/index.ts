@@ -6,11 +6,17 @@ import {
   migrate,
   postGraphQL,
   removeUnknownFields,
+  RequestOptions,
   SchemaResponse,
   validate,
   VariableValues,
 } from './client.ts'
-import { Entry, EntryDraft, GitAdapter } from '@commitspark/git-adapter'
+import {
+  CommitAuthor,
+  Entry,
+  EntryDraft,
+  GitAdapter,
+} from '@commitspark/git-adapter'
 import { SearchAdapter } from '@commitspark/search-adapter'
 import { ErrorCode, ErrorMetadata } from './graphql/errors.ts'
 import { createCacheHandler } from './persistence/cache.ts'
@@ -40,6 +46,7 @@ interface Client {
   >(
     ref: string,
     request: GraphQLRequest<TData, TVariables>,
+    options?: RequestOptions,
   ): Promise<GraphQLResponse<TData | null>>
   getSchema(ref: string): Promise<SchemaResponse>
   /**
@@ -59,7 +66,11 @@ interface Client {
    * The result is validated before committing and nothing is committed if it has errors. If the branch moves before
    * committing, `migration` is run again on the new head, so it must only depend on the snapshot.
    */
-  migrate(branch: string, migration: MigrationFn): Promise<MigrationResponse>
+  migrate(
+    branch: string,
+    migration: MigrationFn,
+    options?: RequestOptions,
+  ): Promise<MigrationResponse>
   /**
    * Removes all data stored under keys that are not fields in the schema and all metadata except the entry type from
    * the entries of `branch`, in a single commit.
@@ -67,6 +78,7 @@ interface Client {
   removeUnknownFields(
     branch: string,
     commit?: CommitInput,
+    options?: RequestOptions,
   ): Promise<MigrationResponse>
 }
 
@@ -97,6 +109,8 @@ export {
   EntryChangeKind,
   EntryChangesResult,
   CommitInput,
+  CommitAuthor,
+  RequestOptions,
   Entry,
   EntryDraft,
 }

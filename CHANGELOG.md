@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Add option `author` to `postGraphQL()`, `migrate()` and `removeUnknownFields()`, so that commits record the person
+  who made a change, e.g. a user of an editing application without access to the repository; the author is set by the
+  calling application instead of through a mutation argument, so that end users cannot choose who is recorded
+
 ## [2.0.0-beta.11] - 2026-12-03
 
 ### Added

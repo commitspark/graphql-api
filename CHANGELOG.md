@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Add option `author` to `postGraphQL()`, `migrate()` and `removeUnknownFields()`, so that the person who made a change
+  is recorded in commits, e.g. a user of an editing application who has no access to the repository at the Git provider;
+  the calling application sets the author instead of a mutation argument, so that its end users cannot choose who is
+  recorded
+
+### Changed
+
+- Pass the commit description of `removeUnknownFields()` as `commit` in an options object instead of as second argument,
+  e.g. `removeUnknownFields(branch, { commit: { message } })`, so that it can be combined with option `author` without
+  passing `undefined` for an unused argument
+
 ## [2.0.0-beta.11] - 2026-12-03
 
 ### Added

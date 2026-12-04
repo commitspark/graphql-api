@@ -561,6 +561,28 @@ Mutations accept an optional argument `commit` to describe the commit they creat
 
 Both are trimmed. How message and body are stored depends on the Git adapter, e.g. as commit headline and body.
 
+The application calling this library is responsible for the content of commit messages. Apart from trimming and
+rejecting line breaks in `message`, message and body are stored as given, including trailers such as `Co-authored-by`
+lines written into the body. An application that passes on input of its own users should therefore decide which content
+it accepts.
+
+#### Commit author
+
+By default, the identity the Git adapter commits with is the author of all commits, e.g. the owner of the access token.
+To record who made a change, e.g. a user signed in to an editing application through an identity provider, pass option
+`author` with `name` and `email` to [`postGraphQL()`](#postgraphql), [`migrate()`](#migrate) or
+[`removeUnknownFields()`](#removeunknownfields). That person does not need access to the repository at the Git provider.
+
+The author is deliberately not a mutation argument, so that only the application calling this library decides who is
+recorded, e.g. based on its own authentication.
+
+The calling application must pass a name and an email address that are not empty and contain neither `<`, `>` nor line
+breaks; neither this library nor the Git adapters check them.
+
+Git adapters that cannot or do not set the author append a trailer with the name and email address of `author` to the
+commit message body instead, and the identity they commit with stays the author. How an adapter records the author is
+described in its documentation.
+
 ### Search
 
 Entries can be searched by text using query `_search` once a search adapter is passed to `createClient()`. How a
@@ -743,6 +765,9 @@ Argument `ref` expects a branch name, tag name or commit hash (see
 Argument `request` expects a conventional GraphQL query and supports query variables as well as introspection. Errors
 are returned in field `errors` of the response (see [Error handling](#error-handling)).
 
+Optional argument `options` takes the `author` of commits made by mutations of the request (see
+[Commit author](#commit-author)).
+
 ### getSchema()
 
 This function allows retrieving the GraphQL schema extended by Commitspark as a string.
@@ -863,6 +888,8 @@ If the branch moves before committing, `migration` is run again on the new branc
 (see [Mutations from multiple concurrent requests](#mutations-from-multiple-concurrent-requests)). The function must
 therefore only depend on the snapshot.
 
+Optional argument `options` takes the `author` of the commit (see [Commit author](#commit-author)).
+
 `migrate()` returns the hash of the new commit in `ref`, or the hash of the snapshot if nothing changed.
 
 It is recommended to write idempotent migration functions, i.e. functions that change nothing when run on their own
@@ -953,8 +980,9 @@ separate branch allows checking the result, e.g. with [`validate()`](#validate) 
 This function removes all data stored under keys that are not fields in the schema (violation code `UNKNOWN_FIELD`)
 and all metadata except the entry type from the entries of a branch, in a single commit.
 
-Argument `branch` expects a branch name. Optional argument `commit` describes the commit (see
-[Commit messages](#commit-messages)). If no message is given, `Remove unknown fields` is used.
+Argument `branch` expects a branch name. Optional argument `options` takes `commit`, which describes the commit (see
+[Commit messages](#commit-messages)), and the `author` of the commit (see [Commit author](#commit-author)). If no
+message is given, `Remove unknown fields` is used.
 
 The function returns the hash of the new commit in `ref`, or the hash of the branch head if nothing was removed.
 

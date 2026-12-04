@@ -5,7 +5,7 @@ import {
   TypedQueryDocumentNode,
 } from 'graphql'
 import { makeExecutableSchema } from '@graphql-tools/schema'
-import { GitAdapter } from '@commitspark/git-adapter'
+import { CommitAuthor, GitAdapter } from '@commitspark/git-adapter'
 import { SearchAdapter } from '@commitspark/search-adapter'
 import { executeRequest } from './graphql/request-executor.ts'
 import { RepositoryCacheHandler } from './persistence/cache.ts'
@@ -30,7 +30,10 @@ const createContext = async (
   searchAdapter: SearchAdapter | undefined,
   repositoryCache: RepositoryCacheHandler,
   ref: string,
+  options?: CallOptions | null,
 ): Promise<RequestContext> => {
+  // `null` from JavaScript callers counts as not set
+  const author = options?.author ?? undefined
   let currentHash = await callGitAdapter(() =>
     gitAdapter.getLatestCommitHash(ref),
   )
@@ -46,7 +49,19 @@ const createContext = async (
     },
     repositoryCache: repositoryCache,
     dataSourceContexts: new WeakMap(),
+    author: author,
   }
+}
+
+export interface CallOptions {
+  /**
+   * Person who made the changes committed by this call (see "Commit author" in the README).
+   */
+  author?: CommitAuthor
+}
+
+export interface RemoveUnknownFieldsOptions extends CallOptions {
+  commit?: CommitInput
 }
 
 export type VariableValues = { [name: string]: unknown }
@@ -75,12 +90,14 @@ export const postGraphQL = async <
   repositoryCache: RepositoryCacheHandler,
   ref: string,
   request: GraphQLRequest<TData, TVariables>,
+  options?: CallOptions,
 ): Promise<GraphQLResponse<TData | null>> => {
   const context = await createContext(
     gitAdapter,
     searchAdapter,
     repositoryCache,
     ref,
+    options,
   )
 
   const schema = makeExecutableSchema(await generateSchema(context))
@@ -161,12 +178,14 @@ export const migrate = async (
   repositoryCache: RepositoryCacheHandler,
   branch: string,
   migration: MigrationFn,
+  options?: CallOptions,
 ): Promise<MigrationResponse> => {
   const context = await createContext(
     gitAdapter,
     searchAdapter,
     repositoryCache,
     branch,
+    options,
   )
   return runMigration(context, migration)
 }
@@ -176,15 +195,16 @@ export const removeUnknownFields = async (
   searchAdapter: SearchAdapter | undefined,
   repositoryCache: RepositoryCacheHandler,
   branch: string,
-  commit?: CommitInput,
+  options?: RemoveUnknownFieldsOptions,
 ): Promise<MigrationResponse> => {
   const context = await createContext(
     gitAdapter,
     searchAdapter,
     repositoryCache,
     branch,
+    options,
   )
-  return runRemoveUnknownFields(context, commit)
+  return runRemoveUnknownFields(context, options?.commit ?? undefined)
 }
 
 export interface RequestContext {
@@ -199,6 +219,7 @@ export interface RequestContext {
    * created per request, so that it can never be shared between requests.
    */
   dataSourceContexts: WeakMap<object, DataSourceContext>
+  author?: CommitAuthor
 }
 
 export interface GraphQLResponse<TData> {

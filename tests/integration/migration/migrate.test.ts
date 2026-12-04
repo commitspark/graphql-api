@@ -532,12 +532,27 @@ type Text {
     })
   })
 
+  it('should use the commit message given in the options for removing unknown fields', async () => {
+    const gitAdapter = createGitAdapter([
+      { ...ada, data: { name: 'Ada', unknown: 'value' } },
+    ])
+    const client = await createClient(gitAdapter)
+
+    await client.removeUnknownFields(branch, {
+      commit: { message: 'Clean up', body: 'Details' },
+    })
+
+    expect(gitAdapter.createCommit).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'Clean up', body: 'Details' }),
+    )
+  })
+
   it('should not commit if no entry has unknown fields', async () => {
     const gitAdapter = createGitAdapter([ada, book])
     const client = await createClient(gitAdapter)
 
     const result = await client.removeUnknownFields(branch, {
-      message: 'Clean up',
+      commit: { message: 'Clean up' },
     })
 
     expect(result).toEqual({ ref: headHash })

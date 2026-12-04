@@ -31,7 +31,11 @@ export const commitWithRetry = async (
       return
     }
     try {
-      const commit = await context.gitAdapter.createCommit(commitDraft)
+      const commit = await context.gitAdapter.createCommit(
+        context.author === undefined
+          ? commitDraft
+          : { ...commitDraft, author: context.author },
+      )
       context.setCurrentHash(commit.commitHash)
       return
     } catch (err) {

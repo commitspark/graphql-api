@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Pass the commit description of `removeUnknownFields()` as `commit` in an options object instead of as second argument,
   e.g. `removeUnknownFields(branch, { commit: { message } })`, so that it can be combined with option `author` without
   passing `undefined` for an unused argument
+- Declare `@commitspark/git-adapter` and `@commitspark/search-adapter` as peer dependencies instead of dependencies, so
+  that a project installs a single copy of each, shared with the Git and search adapters, and incompatible versions fail
+  at installation
 
 ## [2.0.0-beta.11] - 2026-12-03
 
